@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnedSort — Step-by-Step Visualization</title>
+  <meta name="description" content="Interactive step-by-step visualization of the LearnedSort algorithm — a learned index-based sorting approach using CDF models.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header id="app-header">
+    <div class="header-left">
+      <h1>Learned<span class="accent">Sort</span></h1>
+      <p class="subtitle" id="subtitle">Loading…</p>
+    </div>
+    <div class="header-right">
+      <div class="controls">
+        <button id="btnReset" class="ctrl-btn" title="Reset">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+        <button id="btnPrev" class="ctrl-btn" title="Previous Phase">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button id="btnPlay" class="ctrl-btn primary" title="Auto-Play">
+          <svg id="iconPlay" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg id="iconPause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button id="btnNext" class="ctrl-btn" title="Next Phase">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="speed-control">
+          <label for="speedSlider">Speed</label>
+          <input id="speedSlider" type="range" min="1" max="10" step="1" value="5">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ PHASE TIMELINE ============ -->
+  <nav id="timeline">
+    <div class="timeline-track">
+      <div class="tl-node" data-idx="0"><span class="tl-dot"></span><span class="tl-label">Input</span></div>
+      <div class="tl-connector"></div>
+      <div class="tl-node" data-idx="1"><span class="tl-dot"></span><span class="tl-label">Sample</span></div>
+      <div class="tl-connector"></div>
+      <div class="tl-node" data-idx="2"><span class="tl-dot"></span><span class="tl-label">Train CDF</span></div>
+      <div class="tl-connector"></div>
+      <div class="tl-node" data-idx="3"><span class="tl-dot"></span><span class="tl-label">Assign</span></div>
+      <div class="tl-connector"></div>
+      <div class="tl-node" data-idx="4"><span class="tl-dot"></span><span class="tl-label">Recurse</span></div>
+      <div class="tl-connector"></div>
+      <div class="tl-node" data-idx="5"><span class="tl-dot"></span><span class="tl-label">Fix Pass</span></div>
+      <div class="tl-connector"></div>
+      <div class="tl-node" data-idx="6"><span class="tl-dot"></span><span class="tl-label">Merge</span></div>
+      <div class="tl-connector"></div>
+      <div class="tl-node" data-idx="7"><span class="tl-dot"></span><span class="tl-label">Done</span></div>
+    </div>
+  </nav>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main id="main-content">
+
+    <!-- Phase 0: Input Data -->
+    <section class="phase-card" id="phase-0" data-phase="input">
+      <div class="card-header">
+        <span class="phase-badge">00</span>
+        <div>
+          <h2>Input Data</h2>
+          <p class="phase-desc" id="desc-0">Unsorted input array</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="cv-input" width="800" height="260"></canvas>
+      </div>
+      <div class="card-stats" id="stats-0"></div>
+    </section>
+
+    <!-- Phase 1: Sampling -->
+    <section class="phase-card" id="phase-1" data-phase="sampling">
+      <div class="card-header">
+        <span class="phase-badge">01</span>
+        <div>
+          <h2>Sampling</h2>
+          <p class="phase-desc" id="desc-1">Select a random subset to train the CDF model</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="cv-sampling" width="800" height="260"></canvas>
+      </div>
+      <div class="card-stats" id="stats-1"></div>
+    </section>
+
+    <!-- Phase 2: CDF Model Training -->
+    <section class="phase-card" id="phase-2" data-phase="training">
+      <div class="card-header">
+        <span class="phase-badge">02</span>
+        <div>
+          <h2>CDF Model Training</h2>
+          <p class="phase-desc" id="desc-2">Fit a linear model on the empirical CDF of the sample</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="cv-cdf" width="800" height="300"></canvas>
+      </div>
+      <div class="card-stats" id="stats-2"></div>
+    </section>
+
+    <!-- Phase 3: Bucket Assignment -->
+    <section class="phase-card" id="phase-3" data-phase="assigning">
+      <div class="card-header">
+        <span class="phase-badge">03</span>
+        <div>
+          <h2>Bucket Assignment</h2>
+          <p class="phase-desc" id="desc-3">Use the CDF model to predict a bucket for each element</p>
+        </div>
+      </div>
+      <div class="card-body dual">
+        <div class="canvas-wrap">
+          <h3>Bucket Fill Levels</h3>
+          <canvas id="cv-buckets" width="400" height="240"></canvas>
+        </div>
+        <div class="canvas-wrap">
+          <h3>Array → Buckets</h3>
+          <canvas id="cv-array-assign" width="400" height="240"></canvas>
+        </div>
+      </div>
+      <div class="card-stats" id="stats-3"></div>
+    </section>
+
+    <!-- Phase 4: Recursive Sort -->
+    <section class="phase-card" id="phase-4" data-phase="recursing">
+      <div class="card-header">
+        <span class="phase-badge">04</span>
+        <div>
+          <h2>Recursive Bucket Sorting</h2>
+          <p class="phase-desc" id="desc-4">Recursively sort each bucket</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="cv-recursion" width="800" height="260"></canvas>
+      </div>
+      <div class="card-stats" id="stats-4"></div>
+    </section>
+
+    <!-- Phase 5: Insertion Pass -->
+    <section class="phase-card" id="phase-5" data-phase="insertion">
+      <div class="card-header">
+        <span class="phase-badge">05</span>
+        <div>
+          <h2>Insertion Sort Pass</h2>
+          <p class="phase-desc" id="desc-5">Global pass to fix inter-bucket ordering errors</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="cv-insertion" width="800" height="260"></canvas>
+      </div>
+      <div class="card-stats" id="stats-5"></div>
+    </section>
+
+    <!-- Phase 6: Overflow Merge -->
+    <section class="phase-card" id="phase-6" data-phase="merging">
+      <div class="card-header">
+        <span class="phase-badge">06</span>
+        <div>
+          <h2>Overflow Merge</h2>
+          <p class="phase-desc" id="desc-6">Merge overflow elements back into the sorted array</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="cv-merge" width="800" height="260"></canvas>
+      </div>
+      <div class="card-stats" id="stats-6"></div>
+    </section>
+
+    <!-- Phase 7: DONE — Final Sorted Array -->
+    <section class="phase-card result-card" id="phase-7" data-phase="done">
+      <div class="card-header">
+        <span class="phase-badge done-badge">✓</span>
+        <div>
+          <h2>Sorted</h2>
+          <p class="phase-desc" id="desc-7">Final sorted array</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="cv-result" width="800" height="300"></canvas>
+      </div>
+      <div class="card-stats" id="stats-7"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>LearnedSort — CDF-based learned index sorting algorithm</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
